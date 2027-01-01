@@ -1,0 +1,71 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>The First Return · Isle of Centaurs</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f4efdf;color:#1c3633;font:18px/1.5 Georgia;max-width:1120px;padding:0 4% 40px}header,nav,form,.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;padding:18px 0}small,header,summary,label{font: bold 12px/1.5 monospace;letter-spacing:1px;text-transform:uppercase}canvas{width:100%;height:clamp(155px,22vw,240px);display:block;background:#edce89}h1,h2,p{margin:10px 0}h1{font:normal clamp(34px,5vw,58px)/1 Georgia;letter-spacing:-1.5px}h2{font-size:23px}button,input,select{font:15px system-ui;border:1px solid #889087;border-radius:5px;background:transparent;color:inherit;padding:10px;max-width:100%}button,summary{cursor:pointer}button:hover,.active{background:#d9dfce}button.main{background:#174842;color:white;border-color:#174842}input{flex:1;min-width:100px;background:#fffcf4}article{padding:14px 0;border-bottom:1px solid #acafa0}main{display:grid;grid-template-columns:1.7fr 1fr;gap:5%}aside{font-size:16px}nav{margin:13px 0}blockquote{margin:15px 0;padding:14px 17px;background:#e9e3cb;border-left:3px solid #ad542c}summary{padding:10px 0}#gate{max-width:650px;margin:32px auto}#gate form{margin:20px 0}#gate input{width:155px}#feed{max-height:220px;overflow:auto;overflow-wrap:anywhere}#error{color:#963716}#stage,aside{overflow-wrap:anywhere}small{color:#854520}form{margin:12px 0}button:focus-visible{outline:3px solid #bc5319}@media(max-width:720px){main{display:block}nav button{font-size:13px;padding:8px}header{font-size:10px}#gate{margin:19px auto}}
+</style>
+<header>✳ &nbsp; Isle of Centaurs <span id="status">The First Return</span></header>
+<canvas id="land" width="1200" height="270" aria-label="An illustrated river valley and the ferry at Bellwether"></canvas>
+<div id="gate"><small>Songway I &nbsp; / &nbsp; Bellwether</small><h1>The empty market</h1><p>For the third week running, eight stalls stand empty. Across the river, peaches are splitting on the trees. The council gives you one market day to find out why.</p>
+<form id="join"><label>Traveler<br><input id="who" maxlength="24" required placeholder="Your name"></label><label>Fellowship code<br><input id="key" required pattern="[a-zA-Z0-9]{4,16}"></label><button class="main">Enter Bellwether →</button></form><p id="hint"></p></div>
+<div id="play" hidden><nav id="ways"></nav><main><section><div id="stage"></div><form id="cmd"><input id="line" aria-label="Command" placeholder="Try look, go ferry, say hello" maxlength="360"><button>Send ↵</button></form><div id="response" role="status"></div><details><summary>Commands &amp; instruments</summary>Use look, inspect, go market / ferry / mill / tower / council, lamp, thread, say [message]. The Lamp distinguishes sources. The Thread connects evidence. Messages reach the entire fellowship.</details><article><small>Fellowship dispatches</small><div id="feed" aria-live="polite"></div></article></section><aside><article id="presence"></article><article id="book"></article><div id="history"></div><button onclick="location.reload()">Leave &amp; save code</button></aside></main></div><p id="error" role="alert"></p>
+<script>
+const $=id=>document.getElementById(id),local=location.protocol==='file:',esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),places=['Market','Ferry','Mill','Tower','Council'],stories=[
+['Market square','A wasp circles a saucer of plum stones. The mason has taken over the peach stall to mend a basket. “Count the awnings,” she says. “Then go down to the ferry.”','Count the stalls','Observation','Four of twelve stalls are trading. All four belong to growers on this bank. The eight empty awnings bear the blue knot of the far bank.'],
+['Reed ferry','Nell ties a blue cord around a crate. “I used to catch the first bell. Now I can hear it while we’re still pushing off.” She points to the millrace.','Read the sailing board','Posted schedule','The ferry brings eight growers at 09:00. It used to arrive at 08:00. The mill now controls the sluice for the first hour.'],
+['The watermill','A floury handprint marks the door. “You can have the river back,” says the miller. “Who will tell the kitchen?” The delivery book hangs from a nail.','Inspect the delivery book','Production record','The first hour grinds 20 of the kitchen’s 60 daily flour sacks. Running the ferry early costs that hour. The inspector’s seal is on every sack.'],
+['Fallen Tower','Rain falls through the roof into a brass wastebasket. A clerk slides a seal across the desk. “They gave me a stamp and one hour.”','Unroll the inspection charter','Rule and roster','Every grower needs inspection before trading. One clerk works 08:00–09:00 at four growers per hour. Extra time costs six silver an hour. The council has twelve silver left this week.'],
+['Council house','Mariposa puts a peach on the map. “Where does this become waste?” Shepherd opens the accounts. Songwise waits for your reading of the evidence.']]
+let code,name0,room=0,w,mode='',busy=false,selected=0,last='',revision=0
+const plans=['Restore the early ferry','Extend inspection until 11:00','Move inspection to 09:00–10:00']
+function landscape(){
+let c=$('land').getContext('2d'),poly=(color,...v)=>{c.fillStyle=color;c.beginPath();for(let i=0;i<v.length;i+=2)c.lineTo(v[i],v[i+1]);c.fill()},rect=(color,...a)=>{c.fillStyle=color;c.fillRect(...a)},dark='#143d39',cream='#f5dda4'
+rect('#efd39a',0,0,1200,270);c.fillStyle='#cf582e';c.beginPath();c.arc(851,98,72,0,7);c.fill()
+poly('#b6ae78',0,125,170,50,320,108,510,26,740,145,990,67,1200,120,1200,270,0,270)
+poly('#69846a',0,66,210,133,370,83,680,173,1200,88,1200,270,0,270)
+rect('#69a29b',0,167,1200,110)
+for(let i=0;i<90;i++)rect(cream,(i*113)%1200,171+i*47%99,12+i%39,1)
+for(let i=0;i<38;i++){let x=i*33,h=20+(i*37)%78;poly(dark,x-17,168,x,168-h,x+17,168)}
+for(let i=0;i<7;i++){let x=130+i*71,y=126+i*17%32;rect(cream,x,y,64,172-y);poly('#9e472c',x-6,y,x+20,y-27,x+53,y-27,x+69,y);rect(dark,x+15,y+3,10,16)}
+rect(cream,343,55,44,112);poly(dark,333,56,365,6,397,56);rect(dark,359,71,10,28)
+poly(dark,0,157,595,175,286,203,470,218,580,270,0,270);poly(dark,1200,152,947,180,1110,198,920,270,1200,270)
+let x=room===1?606:735;poly(dark,x-68,220,x+70,220,x+51,233,x-50,233);rect(dark,x,129,4,95);poly('#fff0c8',x-5,135,x-5,211,x-57,211);poly('#bd5732',x+8,158,x+8,211,x+44,211)
+for(let i=0;i<12;i++){let x=20+i*39;rect(cream,x,204,2,39);poly(i<(w?.rounds.length?out(w.rounds.at(-1))[0]:4)?'#dc6638':'#698984',x-5,208,x+8,193,x+30,193,x+36,208)}
+}
+landscape()
+$('key').value=localStorage.isleCode||Math.random().toString(36).slice(2,8).toUpperCase();$('who').value=localStorage.traveler||''
+$('hint').textContent=local?'Solo edition · Saved in this browser. Use a fresh code to start another world.':'Share this code with companions on this server. Choose a new code for a separate world. Use distinct names.'
+$('join').onsubmit=e=>{e.preventDefault();name0=$('who').value.trim();if(!name0)return;code=$('key').value.toUpperCase();localStorage.isleCode=code;localStorage.traveler=name0;room=Number(localStorage['place'+code+name0]||0);sync({kind:'enter'})}
+async function sync(a){
+if(busy){if(a)setTimeout(()=>sync(a),100);return}busy=true
+try{
+if(local){w=JSON.parse(localStorage['world'+code]||'{"facts":{},"log":[],"rounds":[]}');w.people=[[name0,{room}]]
+if(a?.kind==='find')w.facts[room]??=name0
+if(a?.kind==='say')w.log.push([name0,room,a.msg])
+if(a?.kind==='trial'&&a.rev===w.rounds.length)w.rounds.push({...a,name:name0})
+localStorage['world'+code]=JSON.stringify(w)
+}else{let r=await fetch('/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,name:name0,room,action:a})});if(!r.ok)throw Error();w=await r.json()}
+$('error').textContent='';$('gate').hidden=true;$('play').hidden=false
+let state=JSON.stringify([w.facts,w.rounds,room,mode]);if(state!==last||a){last=state;render()}
+$('presence').innerHTML='<small>Present · '+w.people.length+'</small>'+w.people.map(([n,p])=>'<div>'+esc(n)+' · '+places[p.room]+'</div>').join('')
+let feed=w.log.map(([n,r,m])=>'<p><b>'+esc(n)+'</b> · '+places[r]+'<br>'+esc(m)+'</p>').join('')||'No messages yet. Use <b>say</b> to leave a dispatch.'
+if($('feed').innerHTML!==feed){$('feed').innerHTML=feed;$('feed').scrollTop=999999}
+}catch(e){$('error').textContent='Could not save. Check the server or browser storage and retry.';console.error(e)}finally{busy=false}}
+setInterval(()=>{if(w&&!local)sync()},2000)
+function go(i){room=i;mode='';$('response').textContent='';localStorage['place'+code+name0]=i;sync({kind:'move'})}
+function find(){if(room===4)return tool('thread');sync({kind:'find'})}
+function tool(m){mode=m;render()}
+function out(a){let early=a.plan===0,hours=[1,3,1][a.plan],near=a.plan===2?0:4,far=Math.min(8,4*hours-near);return [near+far,early?40:60,12-6*(hours-1),near,far]}
+function result(a){let [n,f,s,b,d]=out(a);return '<p><b>'+n+'/12 stalls · '+f+' sacks · '+s+' silver left</b><br>Near bank '+b+'/4 · Far bank '+d+'/8</p>'+['Nell arrives early. All four slots are already claimed by near-bank growers. The kitchen cuts its bake by a third.','Peaches reach every stall. At dusk the clerk brings a bill for twelve silver. Next week’s wages are still unfunded.','The near-bank growers must leave for their orchard shift at nine. Four ferry growers take their places. Nell asks why the market still looks empty.'][a.plan]}
+function render(){
+let n=Object.keys(w.facts).length,t=stories[room],old=$('prediction')?.value||'',a=w.rounds.at(-1);revision=w.rounds.length;landscape()
+$('status').textContent=(local?'Solo':'Fellowship')+' / '+code
+$('ways').innerHTML=places.map((p,i)=>'<button class="'+(room===i?'active':'')+'" onclick="go('+i+')">'+p+(w.facts[i]?' ✓':'')+'</button>').join('')
+let council=n<4?'<blockquote>Bring the four records to council. Still missing '+places.slice(0,4).filter((_,i)=>!w.facts[i]).join(', ')+'.</blockquote>':'<article><small>Trial '+(revision+1)+' · Same starting week</small><p>The four local growers have standing priority at eight and leave for orchard work at nine. Ferry growers can wait until noon. Each trial starts with 12 silver and one paid hour.</p><select aria-label="Policy" onchange="selected=+this.value">'+plans.map((p,i)=>'<option value="'+i+'" '+(selected===i?'selected':'')+'>'+p+'</option>').join('')+'</select><form id="trial"><input id="prediction" required maxlength="360" placeholder="Who gains? What could go wrong?" aria-label="Forecast"><button class="main">Run market day</button></form></article>'
+$('stage').innerHTML='<small>Bellwether / '+(a?'After the trial':'First morning')+'</small><h1>'+t[0]+'</h1><p>'+(a&&room===0?result(a):t[1])+'</p>'+(room===4?council:w.facts[room]?'<blockquote><small>'+t[3]+'</small><br>'+t[4]+'</blockquote>':'<button class="main" onclick="find()">'+t[2]+'</button>')+(room===4&&a?'<blockquote><small>Day’s return · '+esc(a.name)+'</small><br>'+plans[a.plan]+'<p>Forecast — '+esc(a.msg)+'</p>'+result(a)+'<p>What would you change next week? Leave a dispatch or test another arrangement.</p><button onclick="go(0)">Return to market</button></blockquote>':'')+'<nav><button onclick="tool(\'lamp\')">Psyche’s Lamp</button><button onclick="tool(\'thread\')">Ariadne’s Thread</button></nav><div id="lens"></div>'
+if($('trial')){$('prediction').value=old;$('trial').onsubmit=e=>{e.preventDefault();let msg=$('prediction').value.trim();if(msg){$('prediction').value='';sync({kind:'trial',plan:selected,msg,rev:revision})}}}
+$('lens').innerHTML=mode==='lamp'?'<blockquote>'+(!w.facts[room]?'Inspect a record before judging what it establishes.':['The knots identify a bank. They tell you nothing about the growers’ motives.','A timetable establishes expected arrival. Ask whether an earlier crossing would guarantee a place.','The ledger links flour to water. It says nothing about who ought to receive priority.','A rule establishes permission. How many people can the clerk actually serve?'][room])+'</blockquote>':mode==='thread'?'<blockquote>'+(w.facts[1]&&w.facts[3]?'Ferry arrives 09:00 → inspections close 09:00 → no far-bank trading. One clerk × four inspections × one hour also limits total access.':'Compare the Ferry and Tower records. What happens at the same hour?')+(w.facts[2]?' Diverting the millrace also changes the kitchen’s supply.':'')+'</blockquote>':''
+$('book').innerHTML='<small>Shared case file · '+n+'/4</small><h2>'+(n===4?'Council is ready':'Why are eight stalls empty?')+'</h2>'+places.slice(0,4).map((p,i)=>w.facts[i]?'<details><summary>'+p+' · '+esc(w.facts[i])+'</summary>'+stories[i][4]+'</details>':'<button onclick="go('+i+')">'+p+' →</button> ').join('')+(n===4?'<button onclick="go(4)">Join council →</button>':'')
+$('history').innerHTML=w.rounds.map((a,i)=>'<details><summary>Trial '+(i+1)+' · '+esc(a.name)+'</summary>'+plans[a.plan]+'<p>'+esc(a.msg)+'</p>'+result(a)+'</details>').reverse().join('')
+}
+$('cmd').onsubmit=e=>{e.preventDefault();let v=$('line').value.trim(),k=v.toLowerCase().replace(/^go /,''),i=places.map(x=>x.toLowerCase()).indexOf(k);$('line').value='';$('response').textContent=''
+if(i>=0)go(i);else if(k==='look')go(room);else if(k==='inspect')find();else if(['lamp','thread'].includes(k))tool(k);else if(/^say .+/i.test(v))sync({kind:'say',msg:v.slice(4)});else $('response').textContent='Try inspect, go ferry, lamp, thread or say followed by a message.'}
+</script>
