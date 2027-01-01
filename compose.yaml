@@ -1,0 +1,12 @@
+services:
+  bellwether:
+    build: .
+    restart: unless-stopped
+    environment:
+      PLAY_PASSWORD: ${PLAY_PASSWORD:?Set a long playtest password in Coolify}
+    volumes:
+      - saves:/data
+    expose:
+      - "8080"
+volumes:
+  saves:
